@@ -114,4 +114,18 @@ const login = async (req, res) => {
   });
 };
 
-module.exports = { signup, login };
+const logout = async (req, res) => {
+  await User.raiseSessionVersion(req.user.id);
+  res.clearCookie('token', { httpOnly: true, secure: true, sameSite: 'strict' });
+  await AuthLog.addLog({ userId: req.user.id, email: req.user.email, action: 'logout', success: true, ip: req.ip });
+  res.status(200).json({ message: 'Logged out' });
+};
+
+const me = (req, res) => {
+  res.status(200).json({
+    user: { id: req.user.id, fullName: req.user.fullName, email: req.user.email, role: req.user.role, calledUp: req.user.calledUp },
+    csrfToken: req.user.csrfToken,
+  });
+};
+
+module.exports = { signup, login, logout, me };
