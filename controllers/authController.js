@@ -1,7 +1,15 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AuthLog = require('../models/AuthLog');
 const { cleanText, isEmail, isStrongPassword } = require('../middlewares/validators');
+
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+const LOGIN_MINUTES = 60;
+
+const DUMMY_HASH = bcrypt.hashSync('no account has this password', 10);
 
 const signup = async (req, res) => {
   const body = req.body || {};
@@ -37,4 +45,73 @@ const signup = async (req, res) => {
   });
 };
 
-module.exports = { signup };
+const login = async (req, res) => {
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = body.password;
+
+  if (!isEmail(email) || typeof password !== 'string' || password.length === 0 || password.length > 72) {
+    return res.status(400).json({ message: 'Enter a valid email and password' });
+  }
+
+  const user = await User.findByEmail(email);
+  if (!user) {
+    await bcrypt.compare(password, DUMMY_HASH);
+    await AuthLog.addLog({ email, action: 'login', success: false, detail: 'unknown email', ip: req.ip });
+    return res.status(401).json({ message: 'Invalid email or password' });
+  }
+
+  if (user.LOCKED_UNTIL) {
+    if (new Date(user.LOCKED_UNTIL) > new Date()) {
+      await AuthLog.addLog({ userId: user.ID, email, action: 'login', success: false, detail: 'account locked', ip: req.ip });
+      return res.status(423).json({ message: `Account locked. Try again after ${LOCK_MINUTES} minutes` });
+    }
+    await User.resetFailedAttempts(user.ID);
+    user.FAILED_ATTEMPTS = 0;
+  }
+
+  const isMatch = await bcrypt.compare(password, user.PASSWORD_HASH);
+  if (!isMatch) {
+    await User.addFailedAttempt(user.ID);
+    await AuthLog.addLog({ userId: user.ID, email, action: 'login', success: false, detail: 'wrong password', ip: req.ip });
+
+    if (user.FAILED_ATTEMPTS + 1 >= MAX_FAILED_ATTEMPTS) {
+      const lockedUntil = new Date(Date.now() + LOCK_MINUTES * 60 * 1000).toISOString();
+      await User.lockAccount(user.ID, lockedUntil);
+      await AuthLog.addLog({ userId: user.ID, email, action: 'lockout', success: false, detail: `locked for ${LOCK_MINUTES} minutes`, ip: req.ip });
+      return res.status(423).json({ message: `Account locked. Try again after ${LOCK_MINUTES} minutes` });
+    }
+    return res.status(401).json({ message: 'Invalid email or password' });
+  }
+
+  if (user.IS_ACTIVE !== 1) {
+    await AuthLog.addLog({ userId: user.ID, email, action: 'login', success: false, detail: 'account deactivated', ip: req.ip });
+    return res.status(403).json({ message: 'This account is deactivated' });
+  }
+
+  await User.resetFailedAttempts(user.ID);
+
+  const csrfToken = crypto.randomBytes(32).toString('hex');
+  const token = jwt.sign(
+    { id: user.ID, role: user.ROLE, sessionVersion: user.SESSION_VERSION, csrfToken },
+    process.env.JWT_SECRET,
+    { algorithm: 'HS256', expiresIn: `${LOGIN_MINUTES}m` }
+  );
+
+  res.cookie('token', token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    maxAge: LOGIN_MINUTES * 60 * 1000,
+  });
+
+  await AuthLog.addLog({ userId: user.ID, email, action: 'login', success: true, ip: req.ip });
+
+  res.status(200).json({
+    message: 'Login successful',
+    user: { id: user.ID, fullName: user.FULL_NAME, role: user.ROLE },
+    csrfToken,
+  });
+};
+
+module.exports = { signup, login };
