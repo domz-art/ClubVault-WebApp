@@ -10,8 +10,13 @@ const locationInput = document.getElementById('location');
 const opponentInput = document.getElementById('opponent');
 const saveButton = document.getElementById('saveButton');
 const cancelButton = document.getElementById('cancelButton');
+const answerCard = document.getElementById('answerCard');
+const answerForm = document.getElementById('answerForm');
+const reasonInput = document.getElementById('reason');
 let isStaff = false;
+let canAnswer = false;
 let editingId = null;
+let answeringId = null;
 
 function showMessage(text, type) {
   message.textContent = text;
@@ -71,6 +76,35 @@ function startEdit(event) {
   window.scrollTo(0, 0);
 }
 
+function answerText(answer) {
+  if (!answer) {
+    return 'No answer yet';
+  }
+  if (answer.status === 'available') {
+    return 'Available';
+  }
+  return 'Unavailable: ' + answer.reason;
+}
+
+function checkReason() {
+  const unavailable = document.getElementById('statusUnavailable').checked;
+  const reason = reasonInput.value.trim();
+  reasonInput.setCustomValidity(unavailable && (reason.length < 3 || reason.length > 200) ? 'reason' : '');
+}
+
+function startAnswer(event) {
+  answeringId = event.id;
+  answerForm.reset();
+  answerForm.classList.remove('was-validated');
+  if (event.myAvailability) {
+    document.getElementById(event.myAvailability.status === 'available' ? 'statusAvailable' : 'statusUnavailable').checked = true;
+    reasonInput.value = event.myAvailability.reason || '';
+  }
+  document.getElementById('answerTitle').textContent = 'Your availability: ' + event.title;
+  answerCard.classList.remove('d-none');
+  window.scrollTo(0, 0);
+}
+
 async function deleteEvent(event, button) {
   if (button.textContent !== 'Confirm delete') {
     button.textContent = 'Confirm delete';
@@ -97,11 +131,21 @@ function renderEvents(events) {
     addCell(row, event.title);
     addCell(row, event.location);
     addCell(row, event.opponent || '');
+    if (!isStaff) {
+      addCell(row, answerText(event.myAvailability));
+    }
     const actions = addCell(row, '');
     actions.className = 'text-nowrap';
     if (isStaff) {
+      const details = document.createElement('a');
+      details.className = 'btn btn-sm btn-outline-dark me-1';
+      details.href = 'event.html?id=' + event.id;
+      details.textContent = 'Details';
+      actions.appendChild(details);
       addButton(actions, 'Edit', 'btn-outline-secondary', () => startEdit(event));
       addButton(actions, 'Delete', 'btn-outline-danger', (button) => deleteEvent(event, button));
+    } else if (canAnswer && new Date(event.startTime) > new Date()) {
+      addButton(actions, 'Answer', 'btn-outline-danger', () => startAnswer(event));
     }
     eventsBody.appendChild(row);
   });
@@ -121,7 +165,9 @@ async function showEvents() {
       return;
     }
     isStaff = user.role === 'coach' || user.role === 'admin';
+    canAnswer = user.role === 'player' && user.calledUp;
     document.getElementById('eventCard').classList.toggle('d-none', !isStaff);
+    document.getElementById('answerHeading').classList.toggle('d-none', isStaff);
     await loadEvents();
     content.classList.remove('d-none');
   } catch (err) {
@@ -130,6 +176,37 @@ async function showEvents() {
 }
 
 typeInput.addEventListener('change', showOpponent);
+reasonInput.addEventListener('input', checkReason);
+document.getElementById('statusAvailable').addEventListener('change', checkReason);
+document.getElementById('statusUnavailable').addEventListener('change', checkReason);
+
+document.getElementById('answerCancel').addEventListener('click', () => {
+  answerCard.classList.add('d-none');
+});
+
+answerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  checkReason();
+  answerForm.classList.add('was-validated');
+  if (!answerForm.checkValidity()) {
+    return;
+  }
+
+  const status = document.getElementById('statusAvailable').checked ? 'available' : 'unavailable';
+  try {
+    const data = await apiRequest('/events/' + answeringId + '/availability', 'PUT', {
+      status: status,
+      reason: status === 'unavailable' ? reasonInput.value.trim() : '',
+    });
+    if (data) {
+      showMessage(data.message + '.', 'success');
+      answerCard.classList.add('d-none');
+    }
+  } catch (err) {
+    showMessage(err.message, 'danger');
+  }
+  await loadEvents();
+});
 cancelButton.addEventListener('click', resetForm);
 
 eventForm.addEventListener('submit', async (event) => {

@@ -70,6 +70,33 @@
         </div>
       </div>
 
+      <div class="card shadow-sm mb-4 d-none" id="answerCard">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3" id="answerTitle"></h2>
+          <form id="answerForm" novalidate>
+            <div class="mb-3">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="status" id="statusAvailable" value="available" checked>
+                <label class="form-check-label" for="statusAvailable">Available</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="status" id="statusUnavailable" value="unavailable">
+                <label class="form-check-label" for="statusUnavailable">Unavailable</label>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="reason" class="form-label">Reason (needed when unavailable)</label>
+              <input type="text" class="form-control" id="reason" minlength="3" maxlength="200">
+              <div class="invalid-feedback">Give a reason of 3 to 200 characters.</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-danger" id="answerButton">Save answer</button>
+              <button type="button" class="btn btn-outline-secondary" id="answerCancel">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <div class="card shadow-sm">
         <div class="card-body">
           <div class="table-responsive">
@@ -81,6 +108,7 @@
                   <th>Title</th>
                   <th>Location</th>
                   <th>Opponent</th>
+                  <th id="answerHeading" class="d-none">Your answer</th>
                   <th></th>
                 </tr>
               </thead>
