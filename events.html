@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events | ClubVault</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="dashboard.html">ClubVault</a>
+      <div class="d-flex gap-3 me-auto" id="navLinks"></div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-text text-white" id="userName"></span>
+        <span class="badge text-bg-danger text-capitalize" id="userRole"></span>
+        <button type="button" class="btn btn-outline-light btn-sm text-nowrap" id="logoutButton">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="message" class="alert d-none" role="alert"></div>
+
+    <div id="content" class="d-none">
+      <h1 class="h3 mb-4">Events</h1>
+
+      <div class="card shadow-sm mb-4 d-none" id="eventCard">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3" id="formTitle">Add an event</h2>
+          <form id="eventForm" class="row g-3" novalidate>
+            <div class="col-12 col-md-4">
+              <label for="type" class="form-label">Type</label>
+              <select class="form-select" id="type">
+                <option value="match">Match</option>
+                <option value="camp">Training camp</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-8">
+              <label for="title" class="form-label">Title</label>
+              <input type="text" class="form-control" id="title" minlength="2" maxlength="100" required>
+              <div class="invalid-feedback">2 to 100 characters.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="startTime" class="form-label">Start</label>
+              <input type="datetime-local" class="form-control" id="startTime" required>
+              <div class="invalid-feedback">Choose the start.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="endTime" class="form-label">End</label>
+              <input type="datetime-local" class="form-control" id="endTime" required>
+              <div class="invalid-feedback">Choose the end.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="location" class="form-label">Location</label>
+              <input type="text" class="form-control" id="location" minlength="2" maxlength="100" required>
+              <div class="invalid-feedback">2 to 100 characters.</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="opponent" class="form-label">Opponent</label>
+              <input type="text" class="form-control" id="opponent" minlength="2" maxlength="80" required>
+              <div class="invalid-feedback">A match needs an opponent (2 to 80 characters).</div>
+            </div>
+            <div class="col-12 d-flex gap-2">
+              <button type="submit" class="btn btn-danger" id="saveButton">Save event</button>
+              <button type="button" class="btn btn-outline-secondary d-none" id="cancelButton">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Type</th>
+                  <th>Title</th>
+                  <th>Location</th>
+                  <th>Opponent</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="eventsBody"></tbody>
+            </table>
+          </div>
+          <p class="text-secondary mt-3 mb-0 d-none" id="emptyText">No events yet.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/events.js"></script>
+</body>
+</html>

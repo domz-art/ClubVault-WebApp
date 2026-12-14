@@ -1,6 +1,7 @@
 const NAV_LINKS = [
   { href: 'dashboard.html', text: 'Dashboard', roles: ['admin', 'coach', 'player'] },
   { href: 'profile.html', text: 'Profile', roles: ['admin', 'coach', 'player'] },
+  { href: 'events.html', text: 'Events', roles: ['admin', 'coach', 'player'] },
   { href: 'squad.html', text: 'Squad', roles: ['admin', 'coach'] },
   { href: 'admin.html', text: 'Admin', roles: ['admin'] },
 ];
