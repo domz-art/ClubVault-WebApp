@@ -2,12 +2,34 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 
+const authRoutes = require('./routes/authRoutes');
+
 const app = express();
 
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/v1/health', (req, res) => {
   res.status(200).json({ message: 'ClubVault API is running' });
+});
+
+app.use('/api/v1/auth', authRoutes);
+
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Not found' });
+});
+
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'The request body is not valid JSON' });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'The request body is too large' });
+  }
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ message: 'The request is not valid' });
+  }
+  console.error(err);
+  res.status(500).json({ message: 'Server error' });
 });
 
 module.exports = app;
