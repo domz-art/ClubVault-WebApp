@@ -30,9 +30,7 @@ form.addEventListener('submit', async (event) => {
 
     if (response.ok) {
       sessionStorage.setItem('csrfToken', data.csrfToken);
-      showMessage('Welcome, ' + data.user.fullName + '. You are logged in as ' + data.user.role + '.', 'success');
-      form.reset();
-      form.classList.remove('was-validated');
+      window.location.href = 'dashboard.html';
     } else {
       showMessage(data.message, 'danger');
     }
