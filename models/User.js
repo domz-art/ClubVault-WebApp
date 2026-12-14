@@ -1,4 +1,4 @@
-const { run, get } = require('../db');
+const { run, get, all } = require('../db');
 const { encrypt, decrypt } = require('../encryption');
 
 function toProfile(row) {
@@ -64,6 +64,33 @@ function updatePassword(id, passwordHash) {
   );
 }
 
+function toAccount(row) {
+  return {
+    id: row.ID,
+    fullName: row.FULL_NAME,
+    email: row.EMAIL,
+    role: row.ROLE,
+    isActive: row.IS_ACTIVE === 1,
+    createdAt: row.CREATED_AT,
+  };
+}
+
+function listUsers() {
+  return all('SELECT * FROM USER ORDER BY ID');
+}
+
+function updateAccount(id, fullName, email) {
+  return run('UPDATE USER SET FULL_NAME = ?, EMAIL = ? WHERE ID = ?', [fullName, email, id]);
+}
+
+function updateRole(id, role) {
+  return run('UPDATE USER SET ROLE = ? WHERE ID = ?', [role, id]);
+}
+
+function updateStatus(id, isActive) {
+  return run('UPDATE USER SET IS_ACTIVE = ? WHERE ID = ?', [isActive ? 1 : 0, id]);
+}
+
 module.exports = {
   toProfile,
   createUser,
@@ -75,4 +102,9 @@ module.exports = {
   raiseSessionVersion,
   updateOwnProfile,
   updatePassword,
+  toAccount,
+  listUsers,
+  updateAccount,
+  updateRole,
+  updateStatus,
 };
