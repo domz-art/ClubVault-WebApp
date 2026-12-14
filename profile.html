@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile | ClubVault</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="dashboard.html">ClubVault</a>
+      <div class="d-flex gap-3 me-auto">
+        <a class="nav-link text-white-50" href="dashboard.html">Dashboard</a>
+        <a class="nav-link text-white" href="profile.html" aria-current="page">Profile</a>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-text text-white" id="userName"></span>
+        <span class="badge text-bg-danger text-capitalize" id="userRole"></span>
+        <button type="button" class="btn btn-outline-light btn-sm text-nowrap" id="logoutButton">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="message" class="alert d-none" role="alert"></div>
+
+    <div id="content" class="d-none">
+      <h1 class="h3 mb-4">Your profile</h1>
+
+      <div class="row g-4">
+        <div class="col-12 col-lg-7">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5 card-title mb-3">Personal details</h2>
+              <form id="detailsForm" novalidate>
+                <div class="mb-3">
+                  <label for="fullName" class="form-label">Full name</label>
+                  <input type="text" class="form-control" id="fullName" minlength="2" maxlength="80" autocomplete="name" required>
+                  <div class="invalid-feedback">Enter your full name (2 to 80 characters).</div>
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" readonly>
+                  <div class="form-text">Only the admin can change your email.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="phone" class="form-label">Phone</label>
+                  <input type="tel" class="form-control" id="phone" pattern="\+?[0-9 ]{7,20}" maxlength="20" autocomplete="tel">
+                  <div class="invalid-feedback">7 to 20 digits, may start with +.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="dateOfBirth" class="form-label">Date of birth</label>
+                  <input type="date" class="form-control" id="dateOfBirth" min="1900-01-01">
+                  <div class="invalid-feedback">Enter a real past date.</div>
+                </div>
+                <div class="mb-4">
+                  <label for="currentClub" class="form-label">Current club</label>
+                  <input type="text" class="form-control" id="currentClub" maxlength="80">
+                </div>
+                <button type="submit" class="btn btn-danger" id="saveButton">Save details</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <h2 class="h5 card-title">Squad details</h2>
+              <p class="text-secondary small">Set by the coach.</p>
+              <dl class="row mb-0">
+                <dt class="col-6">Position</dt>
+                <dd class="col-6" id="detailPosition"></dd>
+                <dt class="col-6">Shirt number</dt>
+                <dd class="col-6" id="detailShirt"></dd>
+                <dt class="col-6">Injury status</dt>
+                <dd class="col-6 text-capitalize" id="detailInjury"></dd>
+                <dt class="col-6">Called up</dt>
+                <dd class="col-6 mb-0" id="detailCalledUp"></dd>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5 card-title mb-3">Change password</h2>
+              <form id="passwordForm" novalidate>
+                <div class="mb-3">
+                  <label for="currentPassword" class="form-label">Current password</label>
+                  <input type="password" class="form-control" id="currentPassword" maxlength="72" autocomplete="current-password" required>
+                  <div class="invalid-feedback">Enter your current password.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="newPassword" class="form-label">New password</label>
+                  <input type="password" class="form-control" id="newPassword" maxlength="72" autocomplete="new-password" required>
+                  <div class="form-text">At least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.</div>
+                  <div class="invalid-feedback">This password does not follow the rule above.</div>
+                </div>
+                <div class="mb-4">
+                  <label for="confirmPassword" class="form-label">Confirm new password</label>
+                  <input type="password" class="form-control" id="confirmPassword" maxlength="72" autocomplete="new-password" required>
+                  <div class="invalid-feedback">Type the same new password again.</div>
+                </div>
+                <button type="submit" class="btn btn-outline-danger" id="passwordButton">Change password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
