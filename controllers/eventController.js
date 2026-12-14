@@ -1,4 +1,5 @@
 const Event = require('../models/Event');
+const Availability = require('../models/Availability');
 const { cleanText, isId, isDateTime } = require('../middlewares/validators');
 
 const loadEvent = async (req, res) => {
@@ -48,6 +49,15 @@ const readEventBody = (body) => {
 
 const listEvents = async (req, res) => {
   const events = await Event.listEvents();
+
+  if (req.user.role === 'player') {
+    const answers = await Availability.listForPlayer(req.user.id);
+    for (const event of events) {
+      const answer = answers.find((a) => a.eventId === event.id);
+      event.myAvailability = answer ? { status: answer.status, reason: answer.reason } : null;
+    }
+  }
+
   res.status(200).json({ events });
 };
 
