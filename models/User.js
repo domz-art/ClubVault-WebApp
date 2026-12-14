@@ -1,5 +1,23 @@
 const { run, get } = require('../db');
-const { encrypt } = require('../encryption');
+const { encrypt, decrypt } = require('../encryption');
+
+function toProfile(row) {
+  return {
+    id: row.ID,
+    fullName: row.FULL_NAME,
+    email: row.EMAIL,
+    role: row.ROLE,
+    isActive: row.IS_ACTIVE === 1,
+    phone: decrypt(row.PHONE),
+    dateOfBirth: decrypt(row.DATE_OF_BIRTH),
+    position: row.POSITION,
+    shirtNumber: row.SHIRT_NUMBER,
+    currentClub: row.CURRENT_CLUB,
+    calledUp: row.CALLED_UP === 1,
+    injuryStatus: decrypt(row.INJURY_STATUS),
+    createdAt: row.CREATED_AT,
+  };
+}
 
 function createUser(fullName, email, passwordHash, role = 'player') {
   return run(
@@ -32,7 +50,22 @@ function raiseSessionVersion(id) {
   return run('UPDATE USER SET SESSION_VERSION = SESSION_VERSION + 1 WHERE ID = ?', [id]);
 }
 
+function updateOwnProfile(id, fullName, phone, dateOfBirth, currentClub) {
+  return run(
+    'UPDATE USER SET FULL_NAME = ?, PHONE = ?, DATE_OF_BIRTH = ?, CURRENT_CLUB = ? WHERE ID = ?',
+    [fullName, encrypt(phone), encrypt(dateOfBirth), currentClub, id]
+  );
+}
+
+function updatePassword(id, passwordHash) {
+  return run(
+    'UPDATE USER SET PASSWORD_HASH = ?, SESSION_VERSION = SESSION_VERSION + 1 WHERE ID = ?',
+    [passwordHash, id]
+  );
+}
+
 module.exports = {
+  toProfile,
   createUser,
   findByEmail,
   findById,
@@ -40,4 +73,6 @@ module.exports = {
   lockAccount,
   resetFailedAttempts,
   raiseSessionVersion,
+  updateOwnProfile,
+  updatePassword,
 };
