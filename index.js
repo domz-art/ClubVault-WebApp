@@ -7,6 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const playerRoutes = require('./routes/playerRoutes');
+const eventRoutes = require('./routes/eventRoutes');
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get('/api/v1/health', (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/profile', profileRoutes);
 app.use('/api/v1/players', playerRoutes);
+app.use('/api/v1/events', eventRoutes);
 app.use('/api/v1', adminRoutes);
 
 app.use('/api', (req, res) => {
