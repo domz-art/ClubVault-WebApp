@@ -10,3 +10,7 @@ body {
 .auth-card {
   border-top: 4px solid #ce1126;
 }
+
+.shirt-input {
+  width: 5rem;
+}
