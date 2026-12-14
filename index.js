@@ -18,6 +18,8 @@ app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Not found' });
 });
 
+app.use(express.static(path.join(__dirname, '..', 'clubvault-frontend')));
+
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'The request body is not valid JSON' });
