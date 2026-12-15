@@ -11,6 +11,7 @@ const eventRoutes = require('./routes/eventRoutes');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 const resultRoutes = require('./routes/resultRoutes');
 const noteRoutes = require('./routes/noteRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use('/api/v1/events', eventRoutes);
 app.use('/api/v1/attendance', attendanceRoutes);
 app.use('/api/v1/results', resultRoutes);
 app.use('/api/v1/notes', noteRoutes);
+app.use('/api/v1/feedback', feedbackRoutes);
 app.use('/api/v1', adminRoutes);
 
 app.use('/api', (req, res) => {
