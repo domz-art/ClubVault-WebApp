@@ -2,6 +2,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const securityHeaders = require('./middlewares/securityHeaders');
 
 const authRoutes = require('./routes/authRoutes');
 const profileRoutes = require('./routes/profileRoutes');
@@ -15,6 +16,9 @@ const feedbackRoutes = require('./routes/feedbackRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
+
+app.disable('x-powered-by');
+app.use(securityHeaders);
 
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
@@ -39,6 +43,10 @@ app.use('/api', (req, res) => {
 });
 
 app.use(express.static(path.join(__dirname, '..', 'clubvault-frontend')));
+
+app.use((req, res) => {
+  res.status(404).send('Page not found');
+});
 
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
