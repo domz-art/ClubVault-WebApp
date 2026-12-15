@@ -2,6 +2,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const cors = require('cors');
 const securityHeaders = require('./middlewares/securityHeaders');
 
 const authRoutes = require('./routes/authRoutes');
@@ -19,6 +20,8 @@ const app = express();
 
 app.disable('x-powered-by');
 app.use(securityHeaders);
+const allowedOrigins = [`https://localhost:${process.env.HTTPS_PORT || 3443}`];
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
