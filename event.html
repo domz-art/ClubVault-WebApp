@@ -50,6 +50,52 @@
           <p class="text-secondary mt-3 mb-0 d-none" id="noSquadText">No players are called up yet.</p>
         </div>
       </div>
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3">Attendance</h2>
+          <p class="text-secondary d-none" id="notStartedText">Attendance can be taken once the event has started.</p>
+          <form id="attendanceForm">
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Shirt</th>
+                    <th>Attendance</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceBody"></tbody>
+              </table>
+            </div>
+            <button type="submit" class="btn btn-danger" id="attendanceButton">Save attendance</button>
+          </form>
+        </div>
+      </div>
+      <div class="card shadow-sm mb-4 d-none" id="resultCard">
+        <div class="card-body">
+          <h2 class="h5 card-title mb-3">Result</h2>
+          <p class="text-secondary d-none" id="notPlayedText">The result can be saved once the match has started.</p>
+          <form id="resultForm" class="row g-3" novalidate>
+            <div class="col-6 col-md-3">
+              <label for="egyptGoals" class="form-label">Egypt goals</label>
+              <input type="number" class="form-control" id="egyptGoals" min="0" max="99" required>
+              <div class="invalid-feedback">0 to 99.</div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label for="opponentGoals" class="form-label" id="opponentLabel">Opponent goals</label>
+              <input type="number" class="form-control" id="opponentGoals" min="0" max="99" required>
+              <div class="invalid-feedback">0 to 99.</div>
+            </div>
+            <div class="col-12">
+              <label for="summary" class="form-label">Match summary (optional)</label>
+              <textarea class="form-control" id="summary" rows="3" maxlength="500"></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-danger" id="resultButton">Save result</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   </main>
 

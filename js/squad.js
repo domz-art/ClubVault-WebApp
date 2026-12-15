@@ -36,7 +36,7 @@ function makeSelect(values, selected, firstText) {
   return select;
 }
 
-function renderPlayers(players) {
+function renderPlayers(players, summary) {
   playersBody.replaceChildren();
   document.getElementById('emptyText').classList.toggle('d-none', players.length > 0);
   const calledUp = players.filter((player) => player.calledUp).length;
@@ -69,6 +69,9 @@ function renderPlayers(players) {
     injury.addEventListener('change', () => saveInjury(player.id, injury.value));
     addCell(row, '').appendChild(injury);
 
+    const record = summary.find((item) => item.playerId === player.id);
+    addCell(row, record && record.total > 0 ? record.attended + ' of ' + record.total : 'None yet');
+
     const squad = document.createElement('button');
     squad.type = 'button';
     squad.className = player.calledUp ? 'btn btn-outline-danger btn-sm' : 'btn btn-danger btn-sm';
@@ -86,8 +89,9 @@ async function loadPlayers() {
     url = url + '?position=' + encodeURIComponent(positionFilter.value);
   }
   const data = await apiRequest(url);
-  if (data) {
-    renderPlayers(data.players);
+  const attendance = await apiRequest('/attendance/summary');
+  if (data && attendance) {
+    renderPlayers(data.players, attendance.summary);
   }
 }
 
