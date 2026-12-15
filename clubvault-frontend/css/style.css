@@ -1,0 +1,24 @@
+body {
+  background-color: #f4f6f8;
+}
+
+.brand-title {
+  color: #ce1126;
+  font-weight: 700;
+}
+
+.auth-card {
+  border-top: 4px solid #ce1126;
+}
+
+.shirt-input {
+  width: 5rem;
+}
+
+#navLinks {
+  flex-wrap: wrap;
+}
+
+.note-body {
+  white-space: pre-line;
+}
